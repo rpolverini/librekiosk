@@ -12,3 +12,9 @@ pasystray &
   done ) &
 [ "${LK_KDECONNECT:-1}" = 1 ] && kdeconnect-indicator &
 librekiosk-browser &
+# LibreKiosk Remote (component): QR overlay (hidden until Ctrl+Alt+R) and its shortcut.
+[ -r /etc/librekiosk/remote.env ] && . /etc/librekiosk/remote.env
+if [ "${LK_REMOTE:-0}" = 1 ] && [ -d /opt/librekiosk/components/remote/remote ]; then
+  command -v xbindkeys >/dev/null && xbindkeys -f /etc/xdg/openbox/librekiosk-remote.xbindkeysrc &
+  PYTHONPATH=/opt/librekiosk/components/remote python3 -m remote.overlay &
+fi

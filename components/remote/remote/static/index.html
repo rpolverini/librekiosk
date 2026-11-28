@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>LibreKiosk Remote</title>
+<link rel="stylesheet" href="/static/remote.css">
+</head>
+<body>
+<header><div><strong>LibreKiosk</strong><span>REMOTE</span></div><button id="overlayBtn" class="quiet">Mostrar QR en TV</button></header>
+<main>
+<section id="pairPanel" class="panel hidden">
+  <h1>Conectar con LibreKiosk</h1><p>Ingresá el PIN que aparece en la pantalla del televisor.</p>
+  <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="PIN de 6 dígitos">
+  <button id="pairBtn" class="primary">Conectar</button><p id="pairError" class="error"></p>
+</section>
+<section id="remotePanel" class="hidden">
+  <nav class="tabs"><button data-mode="touch" class="active">Touchpad</button><button data-mode="dpad">Direccional</button><button data-mode="keyboard">Teclado</button></nav>
+  <section id="touchMode" class="mode panel">
+    <div id="pad" aria-label="Touchpad"><span>Deslizá para mover el cursor</span></div>
+    <div class="buttonRow"><button data-click="1">Clic</button><button data-click="3">Derecho</button><button data-scroll="up">▲ Scroll</button><button data-scroll="down">▼ Scroll</button></div>
+  </section>
+  <section id="dpadMode" class="mode panel hidden">
+    <div class="dpad">
+      <button data-key="UP">▲</button><button data-key="LEFT">◀</button><button data-key="ENTER" class="ok">OK</button><button data-key="RIGHT">▶</button><button data-key="DOWN">▼</button>
+    </div>
+    <div class="buttonRow"><button data-key="BACK">Atrás</button><button data-action="browser.home">Inicio</button><button data-action="browser.reload">Recargar</button></div>
+  </section>
+  <section id="keyboardMode" class="mode panel hidden">
+    <label for="textInput">Texto o dirección web</label><input id="textInput" placeholder="Escribí acá…" autocomplete="off">
+    <div class="buttonRow"><button id="sendText" class="primary">Enviar texto</button><button id="sendUrl">Abrir URL</button></div>
+    <div class="buttonRow"><button data-key="BACKSPACE">⌫</button><button data-key="TAB">Tab</button><button data-key="SPACE">Espacio</button><button data-key="ENTER">Enter</button></div>
+  </section>
+  <section class="panel actions"><div class="buttonRow"><button data-action="browser.back">← Atrás</button><button data-action="browser.forward">Adelante →</button><button data-action="browser.fullscreen">Pantalla completa</button></div><div class="buttonRow"><button data-action="system.volume" data-direction="down">Volumen −</button><button data-action="system.volume" data-direction="mute">Silencio</button><button data-action="system.volume" data-direction="up">Volumen +</button></div><button id="disconnect" class="quiet danger">Desconectar este celular</button><p id="status">Conectando…</p></section>
+</section>
+</main>
+<script src="/static/remote.js"></script>
+</body></html>

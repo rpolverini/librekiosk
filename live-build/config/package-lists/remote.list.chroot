@@ -1,0 +1,11 @@
+# LibreKiosk Remote. Also read by scripts/components/install-remote.sh (same list for ISO and existing Debian).
+python3-fastapi
+python3-uvicorn
+python3-websockets
+python3-psutil
+python3-qrcode
+python3-tk
+xdotool
+xclip
+xbindkeys
+avahi-daemon

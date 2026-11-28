@@ -129,12 +129,18 @@ from RAM and **loses everything at reboot**. Pick one:
 To change a login later, go back to `persistent`, fix it, quit Brave, and lock again. The saved password store is
 unencrypted-at-rest (`--password-store=basic`): anyone with the disk or stick can read it.
 
-Docs: [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote](docs/remote-control.md)
+## Components
+
+**Remote** (optional, `components.remote` in the YAML): control LibreKiosk from any phone browser, no app needed. Install/manage it alone with
+`make install-remote`, `update-remote`, `uninstall-remote`, `doctor-remote`; Ctrl+Alt+R shows the pairing QR. See
+[docs/components/remote.md](docs/components/remote.md). KDE Connect remains available.
+
+Docs: [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote (KDE Connect)](docs/remote-control.md) · [Remote component](docs/components/remote.md)
 
 ## Layout
 
 `live-build/` ISO definition · `installer/` install, configure (YAML validate+apply), doctor ·
-`config/` Openbox, systemd, browser wrapper · `scripts/` build and update · `librekiosk_example.yml` default config.
+`config/` Openbox, systemd, browser wrapper · `scripts/` build and update (`scripts/components/` per-component install/uninstall/doctor) · `components/` optional components (Remote) · `librekiosk_example.yml` default config.
 The ISO build runs the very same `installer/install.sh` as the "existing Debian" path, so both match.
 
 ## Status

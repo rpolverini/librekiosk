@@ -10,7 +10,8 @@ rm -rf build && mkdir -p build dist
 cp -r live-build/. build/
 stage=build/config/includes.chroot/opt/librekiosk
 mkdir -p "$stage/live-build/config"
-cp -r installer config "$stage/"
+cp -r installer config components "$stage/"
+mkdir -p "$stage/scripts" && cp -r scripts/components "$stage/scripts/"
 # Your own librekiosk.yml (git-ignored) wins over the shipped example.
 [ -f librekiosk.yml ] && cp librekiosk.yml "$stage/librekiosk.yml" || cp librekiosk_example.yml "$stage/librekiosk.yml"
 cp -r live-build/config/package-lists live-build/config/branding "$stage/live-build/config/"

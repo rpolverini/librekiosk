@@ -10,7 +10,7 @@ CONF=${1:-/etc/librekiosk/librekiosk.yml}
 
 # Validation happens before anything is touched: a bad file applies nothing.
 vars=$(python3 -I - "$CONF" <<'PY'
-import os, re, shlex, sys, uuid, yaml
+import ipaddress, os, re, shlex, sys, uuid, yaml
 
 def load(p):
     with open(p) as f:
@@ -66,6 +66,21 @@ if "\n" in ssid + psk:
     sys.exit("wifi: ssid/password must be single-line")
 
 b = lambda p, d: int(get(p, bool, d))
+
+def ival(path, lo, hi, d):
+    v = get(path, int, d)
+    if isinstance(v, bool) or not lo <= v <= hi:
+        sys.exit(f"{path}: must be an integer {lo}-{hi}")
+    return v
+
+R = "components.remote."
+rhost = get(R + "server.host", str, "0.0.0.0")
+try:
+    ipaddress.ip_address(rhost)
+except ValueError:
+    sys.exit(R + "server.host: must be an IP address (0.0.0.0 = all interfaces)")
+if get(R + "security.pairing", bool, True) is not True:
+    sys.exit(R + "security.pairing: pairing cannot be disabled")
 out = dict(
     LK_HOSTNAME=host, LK_USER=user, LK_HOMEPAGE=home,
     LK_FULLSCREEN=b("browser.fullscreen", False),
@@ -80,6 +95,14 @@ out = dict(
     LK_WIFI=int(wifi_on), LK_SSID=ssid, LK_PSK=psk,
     LK_WIFI_AUTO=b("wifi.autoconnect", True),
     LK_WIFI_UUID=uuid.uuid5(uuid.NAMESPACE_DNS, "librekiosk-wifi"),
+    LK_REMOTE=b(R + "enabled", False), LK_REMOTE_HOST=rhost,
+    LK_REMOTE_PORT=ival(R + "server.port", 1024, 65535, 8080),
+    LK_REMOTE_MDNS=b(R + "discovery.mdns", True), LK_REMOTE_QR=b(R + "discovery.qr", True),
+    LK_REMOTE_ETHERNET=b(R + "network.ethernet", True), LK_REMOTE_WIFI=b(R + "network.wifi", True),
+    LK_REMOTE_TOUCHPAD=b(R + "interface.touchpad", True), LK_REMOTE_DPAD=b(R + "interface.dpad", True),
+    LK_REMOTE_KEYBOARD=b(R + "interface.keyboard", True),
+    LK_REMOTE_PIN_REQUIRED=b(R + "security.pin_required", True),
+    LK_REMOTE_SESSION_TIMEOUT=ival(R + "security.session_timeout", 60, 2592000, 43200),
 )
 for k, v in out.items():
     print(f"{k}={shlex.quote(str(v))}")
@@ -146,5 +169,28 @@ else
   rm -f "$nm"
 fi
 if systemd_up && systemctl is-active -q NetworkManager; then nmcli connection reload || true; fi
+
+# Remote component: env file (validated values only: IP, integers, 0/1), run-as user, enable/disable.
+# The unit itself is installed by scripts/components/install-remote.sh; nothing happens if it is absent.
+for v in ${!LK_REMOTE*}; do printf '%s=%s\n' "$v" "${!v}"; done > /etc/librekiosk/remote.env
+unit=/etc/systemd/system/librekiosk-remote.service
+if [ -f "$unit" ]; then
+  home=$(getent passwd "$LK_USER" | cut -d: -f6 || true)
+  if [ -n "$home" ]; then
+    install -d "$unit.d"
+    printf '[Service]\nUser=%s\nEnvironment=XAUTHORITY=%s/.Xauthority\n' "$LK_USER" "$home" > "$unit.d/10-librekiosk.conf"
+  else
+    echo "librekiosk: user $LK_USER does not exist yet; Remote not enabled" >&2; LK_REMOTE=0
+  fi
+  systemd_up && systemctl daemon-reload
+  if [ "$LK_REMOTE" = 1 ]; then
+    systemctl enable --quiet librekiosk-remote.service
+    [ "$LK_REMOTE_MDNS" = 1 ] && systemctl enable --quiet avahi-daemon.service 2>/dev/null || true
+    systemd_up && systemctl try-restart --no-block librekiosk-remote.service || true
+  else
+    systemctl disable --quiet librekiosk-remote.service
+    systemd_up && systemctl stop --no-block librekiosk-remote.service || true
+  fi
+fi
 
 echo "librekiosk: configuration applied"
