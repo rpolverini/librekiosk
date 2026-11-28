@@ -23,7 +23,8 @@ They are two different ways to get the same system; you do not need both. `write
 the persistence partition (ISO + partition + checks in one go). `make install` needs no ISO and no extra partition:
 the disk already persists.
 
-Other commands: `make configure` (apply an edited YAML), `make doctor` (check), `make update` (upgrade).
+Other commands: `make configure` (apply an edited YAML), `make doctor` (check), `make update` (upgrade),
+`make test-usb` (destructive check of a stick's real capacity/health, see below).
 
 ## Deploy checklist (USB stick)
 
@@ -32,6 +33,11 @@ Other commands: `make configure` (apply an edited YAML), `make doctor` (check), 
    Then `make build-iso-docker` (Linux with Docker) → `dist/librekiosk-amd64.iso`.
 2. `make write-usb DEV=/dev/sdX` (Linux, root). `lsblk` first: `sdX` is the stick, not your system disk. It erases the
    stick, writes the ISO, adds the `persistence` partition and checks everything; wait for `OK: ... ready`.
+   **Fake or generic low-quality sticks:** cheap no-brand drives (for example the `Disk 2.0` controller) often
+   report more capacity than they really have and hang or corrupt data when you write past the real limit. Before
+   `write-usb`, run `make test-usb DEV=/dev/sdX` (or `make test-usb` to plug them one by one): it erases the stick
+   and uses `f3probe` to measure its real capacity and flag failing drives. Install it once with `sudo apt install f3`.
+   If the test fails, do not use that stick.
 3. Boot the stick (UEFI or legacy, from the BIOS boot menu) and run `mount | grep sdb3` (your stick's name): it must
    show the partition mounted under `/home`.
 4. Log in to your services, save a bookmark, quit with right-click desktop → **Quit Brave**, reboot and check it is
