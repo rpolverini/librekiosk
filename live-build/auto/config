@@ -12,4 +12,7 @@ lb config noauto \
 	--iso-application LibreKiosk \
 	--iso-volume LIBREKIOSK \
 	--bootappend-live "boot=live components quiet splash persistence username=libre" \
+	--cache false \
 	"${@}"
+# No cache: build-iso.sh wipes build/ at the start of every run, so cached stages and
+# packages would never be reused; skipping them also avoids the slow `apt-get autoclean`.
