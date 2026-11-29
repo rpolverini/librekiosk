@@ -31,7 +31,7 @@ kdeconnect:
 
 components:
   remote:                       # phone web remote (touchpad, D-pad, keyboard); see docs/components/remote.md
-    enabled: true
+    enabled: true                # true = install/start the phone remote; false = disabled
     server:
       host: "0.0.0.0"           # all interfaces (Wi-Fi + Ethernet). Only LAN/private peers are accepted.
       port: 8080

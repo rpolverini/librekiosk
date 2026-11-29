@@ -16,7 +16,7 @@ available: right-click the desktop for the maintenance menu (quit Brave, Wi-Fi, 
 
 | I want... | Use | Where |
 |---|---|---|
-| **A USB stick I can boot on many PCs** (live system, logins saved on the stick) | `make build-iso-docker` then `make write-usb DEV=/dev/sdX` | the Deploy checklist below |
+| **A USB stick I can boot on many PCs** (live system, logins saved on the stick) | `make build-iso` then `make write-usb DEV=/dev/sdX` | the Deploy checklist below |
 | **To turn a PC that already has Debian installed into LibreKiosk** (runs from its disk, no stick) | `make install` | [docs/installation.md](docs/installation.md) |
 
 They are two different ways to get the same system; you do not need both. `write-usb` is the one that creates
@@ -30,7 +30,8 @@ Other commands: `make configure` (apply an edited YAML), `make doctor` (check), 
 
 1. `git pull`, then `cp librekiosk_example.yml librekiosk.yml` (first time) and edit it: `wifi.ssid` exactly as
    the network is spelled (case-sensitive), `wifi.password`, `browser.homepage`, `hostname: "librekiosk-{id}"`.
-   Then `make build-iso-docker` (Linux with Docker) → `dist/librekiosk-amd64.iso`.
+   Then `make build-iso` (Docker; on a Debian 13 host you can use `make build-iso-native-debian` without Docker)
+   → `dist/librekiosk-amd64.iso`.
 2. `make write-usb DEV=/dev/sdX` (Linux, root). `lsblk` first: `sdX` is the stick, not your system disk. It erases the
    stick, writes the ISO, adds the `persistence` partition and checks everything; wait for `OK: ... ready`.
    **Fake or generic low-quality sticks:** cheap no-brand drives (for example the `Disk 2.0` controller) often
