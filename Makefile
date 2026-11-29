@@ -1,4 +1,6 @@
 SUDO := $(if $(filter 0,$(shell id -u)),,sudo)
+# Accept both DEV= (documented) and dev=; a command-line DEV wins if both are given.
+DEV ?= $(dev)
 
 .PHONY: help clone-image clone-usb write-usb test-usb build-iso build-iso-docker build-iso-native-debian install configure doctor update clean install-remote update-remote uninstall-remote doctor-remote test-remote
 help:
