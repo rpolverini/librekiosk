@@ -14,7 +14,8 @@ def test_scripts_parse():
 
 def test_example_yaml_playlist_off_by_default():
     p = yaml.safe_load((ROOT / "librekiosk_example.yml").read_text())["components"]["playlist"]
-    assert p["enabled"] is False and p["raindrop"] is False
+    r = yaml.safe_load((ROOT / "librekiosk_example.yml").read_text())["components"]["playlist_raindrop"]
+    assert p["enabled"] is False and r["enabled"] is False
 
 
 def test_autostart_picks_mpv_or_brave():

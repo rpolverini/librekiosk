@@ -86,6 +86,17 @@ pfolder = get(P + "folder", str, f"/home/{user}/Videos")
 if not re.fullmatch(r"/[\w ./@+-]*", pfolder) or ".." in pfolder:
     sys.exit(P + "folder: must be an absolute path (letters, digits, space and ./@+-)")
 playlist_on = get(P + "enabled", bool, False)
+RD = "components.playlist_raindrop."
+raindrop_on = get(RD + "enabled", bool, False)
+raindrop_url = get(RD + "url", str, "https://app.raindrop.io/")
+if not re.match(r"https?://\S+$", raindrop_url):
+    sys.exit(RD + "url: must be an http(s) URL")
+if raindrop_on and playlist_on:
+    sys.exit("components.playlist and components.playlist_raindrop cannot both be enabled")
+if raindrop_on:
+    home = raindrop_url   # Brave starts on Raindrop instead of browser.homepage
+if "session_timeout" in (get(R + "security", dict, {})):
+    sys.exit(R + "security.session_timeout was renamed session_timeout_hours (hours; 0 = never expires)")
 out = dict(
     LK_HOSTNAME=host, LK_USER=user, LK_HOMEPAGE=home,
     LK_FULLSCREEN=b("browser.fullscreen", False),
@@ -101,7 +112,7 @@ out = dict(
     LK_WIFI_AUTO=b("wifi.autoconnect", True),
     LK_WIFI_UUID=uuid.uuid5(uuid.NAMESPACE_DNS, "librekiosk-wifi"),
     LK_PLAYLIST=int(playlist_on), LK_PLAYLIST_FOLDER=pfolder, LK_PLAYLIST_SHUFFLE=b(P + "shuffle", False),
-    LK_RAINDROP=b(P + "raindrop", False),
+    LK_RAINDROP=int(raindrop_on),
     LK_REMOTE=b(R + "enabled", False), LK_REMOTE_HOST=rhost,
     LK_REMOTE_OVERLAY_UNPAIRED=int(playlist_on and get(R + "enabled", bool, False)),
     LK_REMOTE_PORT=ival(R + "server.port", 1024, 65535, 8080),
@@ -110,7 +121,7 @@ out = dict(
     LK_REMOTE_TOUCHPAD=b(R + "interface.touchpad", True), LK_REMOTE_DPAD=b(R + "interface.dpad", True),
     LK_REMOTE_KEYBOARD=b(R + "interface.keyboard", True),
     LK_REMOTE_PIN_REQUIRED=b(R + "security.pin_required", True),
-    LK_REMOTE_SESSION_TIMEOUT=ival(R + "security.session_timeout", 60, 2592000, 43200),
+    LK_REMOTE_SESSION_TIMEOUT=ival(R + "security.session_timeout_hours", 0, 87600, 12) * 3600,
 )
 for k, v in out.items():
     print(f"{k}={shlex.quote(str(v))}")

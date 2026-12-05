@@ -28,7 +28,7 @@ The ISO build includes Remote (packages and code); it runs only if enabled in th
 See `librekiosk_example.yml` for the annotated block. After editing: `sudo librekiosk-configure` (restarts the service). Decisions:
 - `discovery.hostname` from the proposal was **not** added: the mDNS name is `<system.hostname>.local`, so there is one hostname setting.
 - `security.pairing` must be `true` (anything else is rejected). `pin_required: false` is allowed and documented as weaker.
-- `server.port` 1024-65535, `session_timeout` 60-2592000 s, `server.host` must be an IP.
+- `server.port` 1024-65535, `security.session_timeout_hours` 0-87600 (default 12; **0 = paired phones never expire**, until unpaired or `/var/lib/librekiosk/remote/sessions.json` is deleted), `server.host` must be an IP.
 - Missing `components.remote` = disabled, so existing installs do not change.
 
 ## Operations
@@ -60,4 +60,4 @@ Limits: **plain HTTP**, so PIN/token can be sniffed on the LAN; no HTTPS or per-
 3. Android Chrome on the same Wi-Fi: scan QR, enter PIN; touchpad, click, scroll, D-pad, text with accents, URL, back/forward/reload, volume.
 4. Same with Ethernet-only and with both active; change the network and confirm the QR updates.
 5. `http://<hostname>.local:8080/` from the phone (Android mDNS support varies).
-6. Wrong PIN x5 invalidates the code; a session older than `session_timeout` is refused; from a non-LAN address the port is refused.
+6. Wrong PIN x5 invalidates the code; a session older than `session_timeout_hours` is refused; from a non-LAN address the port is refused.

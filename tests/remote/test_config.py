@@ -42,7 +42,10 @@ def test_example_yaml_is_valid(tmp_path):
     ("components:\n  remote:\n    server: {port: 80}\n", "server.port"),
     ("components:\n  remote:\n    server: {host: banana}\n", "server.host"),
     ("components:\n  remote:\n    security: {pairing: false}\n", "pairing"),
-    ("components:\n  remote:\n    security: {session_timeout: 5}\n", "session_timeout"),
+    ("components:\n  remote:\n    security: {session_timeout: 5}\n", "renamed"),
+    ("components:\n  remote:\n    security: {session_timeout_hours: -1}\n", "session_timeout_hours"),
+    ("components:\n  playlist: {enabled: true}\n  playlist_raindrop: {enabled: true}\n", "cannot both"),
+    ("components:\n  playlist_raindrop: {url: ftp://x}\n", "playlist_raindrop.url"),
     ("components:\n  remote:\n    enabled: yes please\n", "enabled"),
 ])
 def test_invalid_remote_config_rejected(tmp_path, snippet, msg):

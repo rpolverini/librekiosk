@@ -21,7 +21,7 @@ class Settings:
     dpad: bool = True
     keyboard: bool = True
     pin_required: bool = True
-    session_timeout: int = 43200      # seconds
+    session_timeout: int = 43200      # seconds; 0 = paired phones never expire
     overlay_unpaired: bool = False    # show the pairing overlay by itself while no phone is paired
     pair_timeout: int = 300           # seconds a QR code / PIN stays valid
     display: str = ":0"
