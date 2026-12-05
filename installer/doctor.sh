@@ -18,4 +18,5 @@ chk "user $user is in sudo" bash -c "id -nG $user | grep -qw sudo"
 chk "Brave repo configured" test -f /etc/apt/sources.list.d/brave-browser-release.sources
 chk "Wi-Fi connected" bash -c "nmcli -t -f TYPE,STATE device | grep -q '^wifi:connected'" || true
 if pgrep -u 0 -x brave >/dev/null; then fail "Brave is running as root"; else ok "Brave not running as root"; fi
+[ -x /usr/local/bin/librekiosk-doctor-remote ] && { librekiosk-doctor-remote || rc=1; }
 exit $rc

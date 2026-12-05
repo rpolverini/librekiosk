@@ -2,11 +2,12 @@
 
 ## A. Debian Live ISO
 
-Build on Linux with Docker and network access (not macOS):
+Build with Docker and network access (Linux, or macOS with Docker Desktop; macOS is untested):
 
-    make build-iso-docker   # -> dist/librekiosk-amd64.iso and dist/librekiosk-amd64.iso.sha256
+    make build-iso   # -> dist/librekiosk-amd64.iso and dist/librekiosk-amd64.iso.sha256
 
-`make build-iso` (what the container runs) needs a Debian 13 host with a recent live-build; Ubuntu's is too old.
+`make build-iso` builds inside a Debian trixie container, so it works from Ubuntu or any host with Docker.
+On a Debian 13 host you can skip Docker with `make build-iso-native-debian` (needs a recent live-build and root).
 
 Test in QEMU: `qemu-system-x86_64 -m 4096 -enable-kvm -cdrom dist/librekiosk-amd64.iso`
 (add `-bios /usr/share/ovmf/OVMF.fd` for UEFI). Write to USB (with the persistence partition) using `make write-usb DEV=/dev/sdX`; see the README.

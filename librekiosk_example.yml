@@ -28,3 +28,24 @@ wifi:
 
 kdeconnect:
   enabled: true
+
+components:
+  remote:                       # phone web remote (touchpad, D-pad, keyboard); see docs/components/remote.md
+    enabled: true                # true = install/start the phone remote; false = disabled
+    server:
+      host: "0.0.0.0"           # all interfaces (Wi-Fi + Ethernet). Only LAN/private peers are accepted.
+      port: 8080
+    discovery:
+      mdns: true                # also show http://<system.hostname>.local:<port>/ (needs avahi-daemon)
+      qr: true                  # false = overlay shows the pairing URL as text instead of a QR
+    network:
+      ethernet: true            # offer addresses of these interface types
+      wifi: true
+    interface:                  # which controls the phone page offers (and the server accepts)
+      touchpad: true
+      dpad: true
+      keyboard: true
+    security:
+      pairing: true             # must stay true: pairing cannot be disabled
+      pin_required: true        # false = the QR code alone pairs (anyone who can see the TV can pair)
+      session_timeout: 43200    # seconds a paired phone stays logged in (12 h)

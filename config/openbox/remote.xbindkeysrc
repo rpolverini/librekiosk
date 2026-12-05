@@ -1,0 +1,4 @@
+# Installed to /etc/xdg/openbox/librekiosk-remote.xbindkeysrc by install-remote.sh; started from the Openbox autostart.
+# (xbindkeys instead of editing Debian's rc.xml, which is a package conffile.)
+"librekiosk-remote-qr"
+  control+alt + r
