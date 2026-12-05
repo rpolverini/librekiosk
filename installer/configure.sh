@@ -36,7 +36,7 @@ if "{id}" in host:  # last 6 hex digits of the first NIC's MAC: stable and uniqu
     macs = sorted(open(f"/sys/class/net/{n}/address").read().strip() for n in os.listdir("/sys/class/net") if n != "lo")
     host = host.replace("{id}", (macs[0].replace(":", "")[-6:] if macs else "000000"))
 user = get("system.user", str, "libre")
-home = get("browser.homepage", str, "https://www.youtube.com/")
+home = get("browser.homepage", str, "https://carteleria.ha.com.ar/tv000000/index.html")
 if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", host):
     sys.exit("system.hostname: invalid hostname")
 if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", user):
