@@ -22,6 +22,7 @@ class Settings:
     keyboard: bool = True
     pin_required: bool = True
     session_timeout: int = 43200      # seconds
+    overlay_unpaired: bool = False    # show the pairing overlay by itself while no phone is paired
     pair_timeout: int = 300           # seconds a QR code / PIN stays valid
     display: str = ":0"
     xauthority: str = ""
@@ -37,6 +38,7 @@ class Settings:
             touchpad=_bool(env, "LK_REMOTE_TOUCHPAD", True), dpad=_bool(env, "LK_REMOTE_DPAD", True),
             keyboard=_bool(env, "LK_REMOTE_KEYBOARD", True),
             pin_required=_bool(env, "LK_REMOTE_PIN_REQUIRED", True),
+            overlay_unpaired=_bool(env, "LK_REMOTE_OVERLAY_UNPAIRED", False),
             session_timeout=int(g("LK_REMOTE_SESSION_TIMEOUT", cls.session_timeout)),
             display=g("DISPLAY", cls.display), xauthority=g("XAUTHORITY", ""),
             state_dir=g("LK_REMOTE_STATE_DIR", cls.state_dir),

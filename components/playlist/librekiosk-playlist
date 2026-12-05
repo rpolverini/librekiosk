@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Play every file in the playlist folder with mpv, full screen, in a loop. Started by the Openbox autostart.
+# Files are put there by hand (USB, scp, ...); when the folder changes, mpv restarts with the new list.
+[ -r /etc/librekiosk/playlist.env ] && . /etc/librekiosk/playlist.env
+dir=${LK_PLAYLIST_FOLDER:-$HOME/Videos}
+flags=(--fullscreen --force-window=yes --no-terminal --loop-playlist=inf)   # force-window: audio-only files still get a window
+[ "${LK_PLAYLIST_SHUFFLE:-0}" = 1 ] && flags+=(--shuffle)
+sig() { find "$dir" -maxdepth 1 -type f ! -name '.*' -printf '%f %s %T@\n' 2>/dev/null | sort; }
+
+while true; do
+  before=$(sig)
+  [ -n "$before" ] || { sleep 10; continue; }   # empty folder: wait for files
+  mpv "${flags[@]}" "$dir/" & pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 15
+    [ "$(sig)" = "$before" ] || { kill "$pid"; break; }   # shortcut: a file still being copied restarts mpv every 15 s until done
+  done
+  wait "$pid" 2>/dev/null
+  sleep 2
+done

@@ -11,7 +11,13 @@ pasystray &
     i=$((i+1)); sleep 1
   done ) &
 [ "${LK_KDECONNECT:-1}" = 1 ] && kdeconnect-indicator &
-librekiosk-browser &
+# Playlist component: mpv replaces Brave (they would fight for the screen).
+[ -r /etc/librekiosk/playlist.env ] && . /etc/librekiosk/playlist.env
+if [ "${LK_PLAYLIST:-0}" = 1 ] && [ -x /opt/librekiosk/components/playlist/librekiosk-playlist ]; then
+  /opt/librekiosk/components/playlist/librekiosk-playlist &
+else
+  librekiosk-browser &
+fi
 # LibreKiosk Remote (component): QR overlay (hidden until Ctrl+Alt+R) and its shortcut.
 [ -r /etc/librekiosk/remote.env ] && . /etc/librekiosk/remote.env
 if [ "${LK_REMOTE:-0}" = 1 ] && [ -d /opt/librekiosk/components/remote/remote ]; then

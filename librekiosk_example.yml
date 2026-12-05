@@ -30,6 +30,11 @@ kdeconnect:
   enabled: true
 
 components:
+  playlist:                     # plays a folder with mpv, full screen, in a loop (instead of Brave); see docs/components/playlist.md
+    enabled: false              # true = start mpv at login instead of Brave. Copy videos/music into `folder` (like a USB stick)
+    folder: "/home/libre/Videos"
+    shuffle: false
+    raindrop: false             # true = Brave installs the Raindrop.io extension (needs internet at Brave's first start)
   remote:                       # phone web remote (touchpad, D-pad, keyboard); see docs/components/remote.md
     enabled: true                # true = install/start the phone remote; false = disabled
     server:

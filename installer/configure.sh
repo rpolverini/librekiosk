@@ -81,6 +81,11 @@ except ValueError:
     sys.exit(R + "server.host: must be an IP address (0.0.0.0 = all interfaces)")
 if get(R + "security.pairing", bool, True) is not True:
     sys.exit(R + "security.pairing: pairing cannot be disabled")
+P = "components.playlist."
+pfolder = get(P + "folder", str, f"/home/{user}/Videos")
+if not re.fullmatch(r"/[\w ./@+-]*", pfolder) or ".." in pfolder:
+    sys.exit(P + "folder: must be an absolute path (letters, digits, space and ./@+-)")
+playlist_on = get(P + "enabled", bool, False)
 out = dict(
     LK_HOSTNAME=host, LK_USER=user, LK_HOMEPAGE=home,
     LK_FULLSCREEN=b("browser.fullscreen", False),
@@ -95,7 +100,10 @@ out = dict(
     LK_WIFI=int(wifi_on), LK_SSID=ssid, LK_PSK=psk,
     LK_WIFI_AUTO=b("wifi.autoconnect", True),
     LK_WIFI_UUID=uuid.uuid5(uuid.NAMESPACE_DNS, "librekiosk-wifi"),
+    LK_PLAYLIST=int(playlist_on), LK_PLAYLIST_FOLDER=pfolder, LK_PLAYLIST_SHUFFLE=b(P + "shuffle", False),
+    LK_RAINDROP=b(P + "raindrop", False),
     LK_REMOTE=b(R + "enabled", False), LK_REMOTE_HOST=rhost,
+    LK_REMOTE_OVERLAY_UNPAIRED=int(playlist_on and get(R + "enabled", bool, False)),
     LK_REMOTE_PORT=ival(R + "server.port", 1024, 65535, 8080),
     LK_REMOTE_MDNS=b(R + "discovery.mdns", True), LK_REMOTE_QR=b(R + "discovery.qr", True),
     LK_REMOTE_ETHERNET=b(R + "network.ethernet", True), LK_REMOTE_WIFI=b(R + "network.wifi", True),
@@ -143,14 +151,23 @@ else
   systemctl unmask --quiet $units
 fi
 
-# Brave Shields are on by default; only write a policy to turn them off.
+# Brave policy, written only when something differs from the defaults: Shields off, Raindrop.io extension.
 pol=/etc/brave/policies/managed/librekiosk.json
-if [ "$LK_SHIELDS" = 0 ]; then
+if [ "$LK_SHIELDS" = 0 ] || [ "$LK_RAINDROP" = 1 ]; then
   install -d "$(dirname "$pol")"
-  echo '{"BraveShieldsDisabledForUrls": ["https://*", "http://*"]}' > "$pol"
+  python3 -I -c '
+import json, sys
+p = {}
+if sys.argv[1] == "0": p["BraveShieldsDisabledForUrls"] = ["https://*", "http://*"]
+if sys.argv[2] == "1": p["ExtensionInstallForcelist"] = ["ldgfbffkinooeloadekpmfoklnobpien;https://clients2.google.com/service/update2/crx"]
+print(json.dumps(p))' "$LK_SHIELDS" "$LK_RAINDROP" > "$pol"
 else
   rm -f "$pol"
 fi
+
+# Playlist component: the Openbox autostart starts mpv instead of Brave when LK_PLAYLIST=1.
+for v in ${!LK_PLAYLIST*}; do printf '%s=%q\n' "$v" "${!v}"; done > /etc/librekiosk/playlist.env
+if [ "$LK_PLAYLIST" = 1 ] && id "$LK_USER" >/dev/null 2>&1; then install -d -o "$LK_USER" "$LK_PLAYLIST_FOLDER"; fi
 
 # Wi-Fi: a NetworkManager profile (root-only, holds the PSK). NM handles reconnects;
 # if this network is absent, nm-applet in the session lets the user pick another.

@@ -102,6 +102,10 @@ class Security:
             return False
         return True
 
+    def has_sessions(self) -> bool:
+        now = self.clock()
+        return any(exp > now for exp in self.sessions.values())
+
     def revoke(self, token) -> None:
         if isinstance(token, str) and self.sessions.pop(_h(token), None) is not None:
             self._save()
