@@ -51,6 +51,13 @@ def test_pairing_code_expires(settings):
     assert sec.pair(p.code, p.pin) is None
 
 
+def test_session_timeout_zero_never_expires(settings):
+    sec, clock = make(settings, session_timeout=0)
+    token = sec.pair(sec.pairing.code, sec.pairing.pin)
+    clock.t += 10 * 365 * 86400
+    assert sec.valid(token) and Security(settings, clock=clock).valid(token)   # also survives a restart
+
+
 def test_session_expires(settings):
     sec, clock = make(settings, session_timeout=100)
     token = sec.pair(sec.pairing.code, sec.pairing.pin)

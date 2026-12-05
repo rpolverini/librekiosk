@@ -2,7 +2,7 @@ SUDO := $(if $(filter 0,$(shell id -u)),,sudo)
 # Accept both DEV= (documented) and dev=; a command-line DEV wins if both are given.
 DEV ?= $(dev)
 
-.PHONY: help clone-image clone-usb write-usb test-usb build-iso build-iso-docker build-iso-native-debian install configure doctor update clean install-remote update-remote uninstall-remote doctor-remote test-remote
+.PHONY: help clone-image clone-usb write-usb test-usb build-iso build-iso-docker build-iso-native-debian install configure doctor update clean install-remote update-remote uninstall-remote doctor-remote test-remote install-playlist
 help:
 	@echo "make build-iso   build dist/librekiosk-amd64.iso inside a Debian trixie container (needs Docker)"
 	@echo "make build-iso-native-debian  same, directly on a Debian 13 host (root, no Docker)"
@@ -15,6 +15,7 @@ help:
 	@echo "make doctor      check the installation"
 	@echo "make update      APT upgrade + re-apply LibreKiosk"
 	@echo "make install-remote|update-remote|uninstall-remote|doctor-remote  manage the Remote component alone"
+	@echo "make install-playlist  install/update the Playlist component (mpv + player script)"
 	@echo "make test-remote run the Remote tests (needs pytest, fastapi, httpx, psutil, qrcode, pyyaml)"
 	@echo "make clean       remove build/ and dist/"
 
@@ -42,6 +43,8 @@ doctor:
 	installer/doctor.sh
 update:
 	$(SUDO) scripts/update.sh
+install-playlist:
+	$(SUDO) scripts/components/install-playlist.sh
 install-remote update-remote:
 	$(SUDO) scripts/components/install-remote.sh
 uninstall-remote:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import math
 import os
 import secrets
 import time
@@ -85,7 +86,7 @@ class Security:
                 self.pairing = self._new_pairing()
             return None
         token = secrets.token_urlsafe(32)
-        self.sessions[_h(token)] = self.clock() + self.s.session_timeout
+        self.sessions[_h(token)] = (self.clock() + self.s.session_timeout) if self.s.session_timeout else math.inf   # 0 = never expires
         self.pairing = self._new_pairing()
         self._save()
         return token
@@ -101,6 +102,10 @@ class Security:
             self._save()
             return False
         return True
+
+    def has_sessions(self) -> bool:
+        now = self.clock()
+        return any(exp > now for exp in self.sessions.values())
 
     def revoke(self, token) -> None:
         if isinstance(token, str) and self.sessions.pop(_h(token), None) is not None:

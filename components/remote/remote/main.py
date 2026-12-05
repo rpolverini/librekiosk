@@ -101,7 +101,7 @@ def create_app(settings: Settings | None = None, security: Security | None = Non
     @app.get("/api/overlay-state")
     def overlay_state(request: Request):
         require_local(request)
-        return {"visible": state.overlay_visible}
+        return {"visible": state.overlay_visible or (s.overlay_unpaired and not sec.has_sessions())}
 
     @app.post("/api/overlay/toggle")
     def overlay_toggle(request: Request):

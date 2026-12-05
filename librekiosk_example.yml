@@ -30,6 +30,13 @@ kdeconnect:
   enabled: true
 
 components:
+  playlist:                     # plays a folder with mpv, full screen, in a loop (instead of Brave); see docs/components/playlist.md
+    enabled: false              # true = start mpv at login instead of Brave. Copy videos/music into `folder` (like a USB stick)
+    folder: "/home/libre/Videos"
+    shuffle: false
+  playlist_raindrop:            # Brave starts on your Raindrop.io collections (YouTube/music links) with the Raindrop extension; off by default
+    enabled: false              # true = Brave opens `url` instead of browser.homepage. First time: log in to Raindrop in Brave (profile must be persistent)
+    url: "https://app.raindrop.io/"   # or a collection URL. Cannot be enabled together with playlist
   remote:                       # phone web remote (touchpad, D-pad, keyboard); see docs/components/remote.md
     enabled: true                # true = install/start the phone remote; false = disabled
     server:
@@ -48,4 +55,4 @@ components:
     security:
       pairing: true             # must stay true: pairing cannot be disabled
       pin_required: true        # false = the QR code alone pairs (anyone who can see the TV can pair)
-      session_timeout: 43200    # seconds a paired phone stays logged in (12 h)
+      session_timeout_hours: 12 # hours a paired phone stays paired; 0 = forever (until unpaired or the pairing file is deleted)

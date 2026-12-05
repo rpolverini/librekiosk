@@ -49,6 +49,8 @@ systemctl enable librekiosk-configure.service NetworkManager.service lightdm.ser
 # Optional components: installed only when enabled in the YAML (also refreshed by `make update`).
 remote=$(python3 -I -c "import yaml;print(int((((yaml.safe_load(open('/etc/librekiosk/librekiosk.yml')) or {}).get('components') or {}).get('remote') or {}).get('enabled') is True))")
 [ "$remote" = 1 ] && "$ROOT/scripts/components/install-remote.sh"
+playlist=$(python3 -I -c "import yaml;print(int((((yaml.safe_load(open('/etc/librekiosk/librekiosk.yml')) or {}).get('components') or {}).get('playlist') or {}).get('enabled') is True))")
+[ "$playlist" = 1 ] && "$ROOT/scripts/components/install-playlist.sh"
 systemctl set-default graphical.target
 /usr/local/bin/librekiosk-configure
 echo "LibreKiosk installed. Reboot to start the graphical session."

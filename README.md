@@ -142,7 +142,15 @@ unencrypted-at-rest (`--password-store=basic`): anyone with the disk or stick ca
 `make install-remote`, `update-remote`, `uninstall-remote`, `doctor-remote`; Ctrl+Alt+R shows the pairing QR. See
 [docs/components/remote.md](docs/components/remote.md). KDE Connect remains available.
 
-Docs: [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote (KDE Connect)](docs/remote-control.md) · [Remote component](docs/components/remote.md)
+**Playlist** (optional, off by default, `components.playlist`): plays a folder of videos/music with mpv, full screen and in a loop, instead of Brave; copy
+files into the folder like a USB stick. With Remote enabled, the pairing QR shows on top until a phone pairs. `make install-playlist`.
+**Playlist Raindrop** (optional, off by default, `components.playlist_raindrop`): Brave starts on your Raindrop.io collections with the Raindrop extension;
+log in to Raindrop once. Not combinable with Playlist. Both are side features: LibreKiosk's focus is digital signage. See
+[docs/components/playlist.md](docs/components/playlist.md).
+
+Remote pairing lasts `components.remote.security.session_timeout_hours` (default 12; `0` = forever, suited to a single owner).
+
+Docs: [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote (KDE Connect)](docs/remote-control.md) · [Remote component](docs/components/remote.md) · [Playlist](docs/components/playlist.md)
 
 ## Layout
 
