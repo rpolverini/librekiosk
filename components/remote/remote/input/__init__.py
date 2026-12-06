@@ -34,6 +34,19 @@ def mouse_scroll(s, p: dict):
     run(s, ["xdotool", "click", "--repeat", str(amount), "4" if p["direction"] == "up" else "5"])
 
 
+def poweroff(s, p: dict):
+    run(s, ["systemctl", "poweroff"])
+
+
+def quit_app(s, p: dict):
+    """Close whatever the kiosk is showing (Brave or the playlist's mpv). Wrappers first, or they relaunch it."""
+    for name in (["-f", "librekiosk-browser"], ["-f", "librekiosk-playlist"], ["-x", "brave"], ["-x", "mpv"]):
+        try:
+            run(s, ["pkill", *name])   # exit 1 = nothing running under that name: fine
+        except RuntimeError:
+            pass
+
+
 def key(s, p: dict):
     if p.get("key") not in KEYS:
         raise ValueError("key not allowed")

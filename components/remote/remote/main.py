@@ -68,7 +68,7 @@ def create_app(settings: Settings | None = None, security: Security | None = Non
 
     @app.get("/api/features")
     def features():
-        return {k: getattr(s, k) for k in ("touchpad", "dpad", "keyboard", "pin_required")}
+        return {k: getattr(s, k) for k in ("touchpad", "dpad", "keyboard", "pin_required", "power_buttons")}
 
     @app.post("/api/pair")
     def pair(data: PairRequest, request: Request):

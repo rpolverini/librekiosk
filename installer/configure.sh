@@ -120,6 +120,7 @@ out = dict(
     LK_REMOTE_ETHERNET=b(R + "network.ethernet", True), LK_REMOTE_WIFI=b(R + "network.wifi", True),
     LK_REMOTE_TOUCHPAD=b(R + "interface.touchpad", True), LK_REMOTE_DPAD=b(R + "interface.dpad", True),
     LK_REMOTE_KEYBOARD=b(R + "interface.keyboard", True),
+    LK_REMOTE_POWER_BUTTONS=b(R + "interface.power_buttons", True),
     LK_REMOTE_PIN_REQUIRED=b(R + "security.pin_required", True),
     LK_REMOTE_SESSION_TIMEOUT=ival(R + "security.session_timeout_hours", 0, 87600, 12) * 3600,
 )

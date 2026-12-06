@@ -174,3 +174,13 @@ def test_disabled_interface_refused(settings, calls):
         ws.send_json({"action": "mouse.click", "payload": {}})
         assert ws.receive_json()["ok"] is False
     assert calls == []
+
+
+def test_power_actions_gated_by_flag():
+    import asyncio
+    from dataclasses import replace
+    from remote.config import Settings
+    from remote.websocket import dispatch
+    off = replace(Settings(), power_buttons=False)
+    for a in ("system.poweroff", "system.quit_app"):
+        assert asyncio.run(dispatch({"action": a}, off, None))["ok"] is False

@@ -16,6 +16,7 @@ def _table():
         "mouse.scroll": ("touchpad", inp.mouse_scroll),
         "keyboard.key": ("dpad|keyboard", inp.key), "keyboard.text": ("keyboard", inp.text),
         "browser.url": ("keyboard", browser.open_url), "system.volume": (None, inp.volume),
+        "system.poweroff": ("power_buttons", inp.poweroff), "system.quit_app": ("power_buttons", inp.quit_app),
     }
     for name in browser.SHORTCUTS:
         t[name] = (None, lambda s, p, n=name: browser.shortcut(s, n))

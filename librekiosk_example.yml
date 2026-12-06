@@ -52,6 +52,7 @@ components:
       touchpad: true
       dpad: true
       keyboard: true
+      power_buttons: true       # power off + close app (Brave, or mpv in playlist mode); false = hide them
     security:
       pairing: true             # must stay true: pairing cannot be disabled
       pin_required: true        # false = the QR code alone pairs (anyone who can see the TV can pair)

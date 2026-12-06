@@ -30,6 +30,7 @@ $('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')pair();});
 fetch('/api/features').then(r=>r.json()).then(f=>{
   const tabs=[['touch','touchpad'],['dpad','dpad'],['keyboard','keyboard']];
   tabs.forEach(([m,k])=>{ if(!f[k]) document.querySelector(`.tabs [data-mode=${m}]`).classList.add('hidden'); });
+  if(f.power_buttons) $('#powerRow').classList.remove('hidden');
   if(!f.pin_required) $('#pin').classList.add('hidden');
   const first=tabs.find(([,k])=>f[k]); if(first) document.querySelector(`.tabs [data-mode=${first[0]}]`).click();
 }).catch(()=>{});
@@ -45,7 +46,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>send('keyboard.key',{key:b.dataset.key})));
 document.querySelectorAll('[data-click]').forEach(b=>b.addEventListener('click',()=>send('mouse.click',{button:Number(b.dataset.click)})));
 document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>send('mouse.scroll',{direction:b.dataset.scroll,amount:3})));
-document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.action,{direction:b.dataset.direction})));
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.confirm&&!confirm(b.dataset.confirm))return;send(b.dataset.action,{direction:b.dataset.direction});}));
 $('#sendText').addEventListener('click',()=>send('keyboard.text',{text:$('#textInput').value}));
 $('#sendUrl').addEventListener('click',()=>send('browser.url',{url:$('#textInput').value}));
 $('#overlayBtn').addEventListener('click',()=>send('overlay.toggle'));

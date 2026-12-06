@@ -29,6 +29,7 @@ See `librekiosk_example.yml` for the annotated block. After editing: `sudo libre
 - `discovery.hostname` from the proposal was **not** added: the mDNS name is `<system.hostname>.local`, so there is one hostname setting.
 - `security.pairing` must be `true` (anything else is rejected). `pin_required: false` is allowed and documented as weaker.
 - `server.port` 1024-65535, `security.session_timeout_hours` 0-87600 (default 12; **0 = paired phones never expire**, until unpaired or `/var/lib/librekiosk/remote/sessions.json` is deleted), `server.host` must be an IP.
+- `interface.power_buttons` (default `true`) shows two small buttons at the bottom of the phone page: power off, and close the app on screen (Brave, or mpv in playlist mode). `false` hides them and the server refuses the actions. Both ask for confirmation on the phone. The service runs as `system.user` outside the graphical session, so polkit must allow it to power off (checked on real hardware: see Operations).
 - Missing `components.remote` = disabled, so existing installs do not change.
 
 ## Operations
