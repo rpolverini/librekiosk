@@ -8,7 +8,7 @@ system:
   volume: 40                    # output volume (0-100) set at every session start, unmuted
 
 browser:
-  homepage: "https://www.youtube.com/"
+  homepage: "https://carteleria.ha.com.ar/tv000000/index.html"
   fullscreen: false
   show_address_bar: true        # Brave cannot hide these separately: if either is
   show_tabs: true               # false, Brave runs in --app mode (no bar, no tabs)

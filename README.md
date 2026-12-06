@@ -12,6 +12,11 @@ available: right-click the desktop for the maintenance menu (quit Brave, Wi-Fi, 
 > **Security:** the default account is `libre` / `libre` (development default). Run `passwd` before using
 > LibreKiosk on any untrusted network. Never commit real Wi-Fi passwords; use `wifi.secrets_file`.
 
+This README covers building and deploying (the repository side). For what to do **on the machine once it is
+booted** — changing the homepage or Wi-Fi, persisting/locking logins, the remote, troubleshooting — see
+[README-operations.md](README-operations.md), which is also installed on the system at
+`/usr/share/doc/librekiosk/README-operations.md`.
+
 ## Which path do I use?
 
 | I want... | Use | Where |
@@ -42,7 +47,10 @@ Other commands: `make configure` (apply an edited YAML), `make doctor` (check), 
 3. Boot the stick (UEFI or legacy, from the BIOS boot menu) and run `mount | grep sdb3` (your stick's name): it must
    show the partition mounted under `/home`.
 4. Log in to your services, save a bookmark, quit with right-click desktop → **Quit Brave**, reboot and check it is
-   still there. Then set `browser.profile: "locked"` if you want it frozen (see below).
+   still there. Then set `browser.profile: "locked"` if you want it frozen (see
+   [README-operations.md](README-operations.md#logins-that-persist-then-lock)).
+5. On the booted machine the operations guide is installed at
+   `/usr/share/doc/librekiosk/README-operations.md` (with the other docs under the same folder).
 
 For many PCs, see [Cloning many sticks](#cloning-many-sticks). On macOS/Windows you can write the ISO with
 balenaEtcher or Rufus, but that gives **no persistence partition**; use a Linux machine for `write-usb`.
@@ -77,24 +85,8 @@ the ISO's `librekiosk.yml`; to change them for a batch, rebuild the ISO and star
 
 ## Troubleshooting
 
-**It boots, you log in (or autologin runs) and you land on the login screen again.** The graphical session
-started and died. It is usually hardware-specific (graphics driver or firmware), so first try the same stick
-on another PC. If it works there, the stick is fine and the first machine is the problem.
-
-To find the cause on the failing machine:
-
-1. At the login screen press `Ctrl+Alt+F2` and log in as `libre` / `libre` (`Ctrl+Alt+F1`/`F7` goes back).
-2. Run the checks below and look for errors:
-
-       tail -30 ~/.xsession-errors          # why Openbox/the session exited
-       tail -40 /var/log/Xorg.0.log         # look for "(EE)" lines: no screens found, driver failed
-       journalctl -b -u lightdm | tail -30
-       sudo dmesg | grep -iE "firmware|drm|gpu"   # "failed to load firmware" = missing driver blob
-       librekiosk-doctor                    # packages, services, user, config
-
-3. Common fixes: a "no screens found" or `drm`/firmware error means a graphics driver issue. Try
-   another video output, or at the boot menu press `e` and append `nomodeset` to the kernel line.
-   Brave not starting: run `librekiosk-browser` from a terminal in the session and read its output.
+On-device diagnostics (login loop, graphics drivers, Brave not starting) are in
+[README-operations.md](README-operations.md#troubleshooting).
 
 ## Configuration and branding
 
@@ -107,6 +99,9 @@ To find the cause on the failing machine:
 that ISO starts with your Wi-Fi and homepage. The password sits in plain text inside the ISO and in
 `/etc/librekiosk/librekiosk.yml`: do not share that ISO outside your organization.
 
+To change the homepage or Wi-Fi **on a machine that is already running** (for a client, without rebuilding the
+ISO), see [README-operations.md](README-operations.md#changing-the-config-on-a-running-machine).
+
 **Your look.** Replace the files in `live-build/config/branding/` (same names) and rebuild:
 
 | File | Used for |
@@ -118,23 +113,10 @@ Boot menu timeout (2.5 s; 3 s on UEFI) and title: `live-build/config/hooks/norma
 
 ## Logins that persist (Netflix, etc.), then lock
 
-Brave keeps cookies and saved passwords in `~/.config/BraveSoftware`. A live USB without the persistence partition runs
-from RAM and **loses everything at reboot**. Pick one:
-
-1. **Install to disk** (`make install` on Debian): the profile persists on its own.
-2. **Live USB with persistence:** `make write-usb` (see the Deploy checklist) creates the partition and
-   `persistence.conf` (`/home union`) for you.
-
-**Set up, then lock.** `browser.profile` in `librekiosk.yml`:
-
-- `persistent` (default): everything Brave saves survives reboots. Log in to your services and tick "remember
-  password", then close Brave with right-click desktop → **Quit Brave** (flushes cookies to disk).
-- `locked`: each boot starts from a copy of that saved profile in RAM. The logins stay, but anything done during
-  the session (new logins, history, changed settings) is gone at reboot. On a persistent USB stick, edit `/etc/librekiosk/librekiosk.yml` on the stick itself (that folder persists), run
-  `sudo librekiosk-configure`, and reboot.
-
-To change a login later, go back to `persistent`, fix it, quit Brave, and lock again. The saved password store is
-unencrypted-at-rest (`--password-store=basic`): anyone with the disk or stick can read it.
+A live USB without a persistence partition runs from RAM and **loses everything at reboot**. `make write-usb`
+creates a persistence partition (`/home union`), so Brave sessions then survive. Set up and freeze the profile
+on the device: see [README-operations.md](README-operations.md#logins-that-persist-then-lock). For clones, the
+setup is part of the master in [Cloning many sticks](#cloning-many-sticks).
 
 ## Components
 
@@ -150,7 +132,7 @@ log in to Raindrop once. Not combinable with Playlist. Both are side features: L
 
 Remote pairing lasts `components.remote.security.session_timeout_hours` (default 12; `0` = forever, suited to a single owner).
 
-Docs: [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote (KDE Connect)](docs/remote-control.md) · [Remote component](docs/components/remote.md) · [Playlist](docs/components/playlist.md)
+Docs: [operations (on the device)](README-operations.md) · [installation](docs/installation.md) · [Wi-Fi](docs/wifi.md) · [Android remote (KDE Connect)](docs/remote-control.md) · [Remote component](docs/components/remote.md) · [Playlist](docs/components/playlist.md)
 
 ## Layout
 

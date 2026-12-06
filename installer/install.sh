@@ -36,6 +36,10 @@ install -Dm644 "$ROOT/config/openbox/autostart" /etc/xdg/openbox/autostart
 install -Dm644 "$ROOT/config/openbox/menu.xml" /etc/xdg/openbox/menu.xml
 install -Dm644 "$ROOT/config/systemd/librekiosk-configure.service" /etc/systemd/system/librekiosk-configure.service
 
+# On-device operations guide and docs (kept in sync with the repository).
+install -Dm644 "$ROOT/README-operations.md" /usr/share/doc/librekiosk/README-operations.md
+[ ! -d "$ROOT/docs" ] || cp -r "$ROOT/docs/." /usr/share/doc/librekiosk/
+
 # Default user (dev defaults: libre/libre; password only set when the account is created)
 user=$(python3 -I -c "import yaml;print(((yaml.safe_load(open('/etc/librekiosk/librekiosk.yml')) or {}).get('system') or {}).get('user','libre'))")
 if ! id "$user" >/dev/null 2>&1; then

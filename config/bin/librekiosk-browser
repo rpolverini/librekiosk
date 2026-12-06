@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start Brave with the settings from /etc/librekiosk/env; restart it after a crash.
 [ -r /etc/librekiosk/env ] && . /etc/librekiosk/env
-home=${LK_HOMEPAGE:-https://www.youtube.com/}
+home=${LK_HOMEPAGE:-https://carteleria.ha.com.ar/tv000000/index.html}
 
 # Standard profile (~/.config/BraveSoftware); basic password store so logins persist without a keyring.
 flags=(--no-first-run --no-default-browser-check --password-store=basic)

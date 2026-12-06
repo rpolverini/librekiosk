@@ -18,6 +18,8 @@ mkdir -p "$stage/scripts" && cp -r scripts/components "$stage/scripts/"
 # Your own librekiosk.yml (git-ignored) wins over the shipped example.
 [ -f librekiosk.yml ] && cp librekiosk.yml "$stage/librekiosk.yml" || cp librekiosk_example.yml "$stage/librekiosk.yml"
 cp -r live-build/config/package-lists live-build/config/branding "$stage/live-build/config/"
+# On-device operations guide + docs, installed to /usr/share/doc/librekiosk by install.sh.
+cp README-operations.md "$stage/" && cp -r docs "$stage/"
 
 ( cd build && lb clean --purge >/dev/null 2>&1 || true; lb config && lb build )
 
