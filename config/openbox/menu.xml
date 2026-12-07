@@ -2,8 +2,9 @@
 <!-- Right-click the desktop. Installed to /etc/xdg/openbox/menu.xml -->
 <openbox_menu xmlns="http://openbox.org/3.4/menu">
 <menu id="root-menu" label="LibreKiosk">
-  <item label="Start Brave"><action name="Execute"><command>librekiosk-browser</command></action></item>
-  <item label="Quit Brave"><action name="Execute"><command>sh -c 'pkill -f librekiosk-browser; pkill -x brave'</command></action></item>
+  <item label="Start Brave"><action name="Execute"><command>librekiosk-browser brave</command></action></item>
+  <item label="Start Chrome"><action name="Execute"><command>librekiosk-browser chrome</command></action></item>
+  <item label="Quit browser"><action name="Execute"><command>sh -c 'pkill -f librekiosk-browser; pkill -x brave; pkill -x chrome'</command></action></item>
   <separator/>
   <item label="Remote: show/hide QR"><action name="Execute"><command>librekiosk-remote-qr</command></action></item>
   <item label="Wi-Fi settings"><action name="Execute"><command>nm-connection-editor</command></action></item>

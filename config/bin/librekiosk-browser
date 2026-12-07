@@ -1,23 +1,28 @@
 #!/usr/bin/env bash
-# Start Brave with the settings from /etc/librekiosk/env; restart it after a crash.
+# Start Brave or Chrome with the settings from /etc/librekiosk/env; restart it after a crash.
+# Usage: librekiosk-browser [brave|chrome]   (default: browser.engine)
 [ -r /etc/librekiosk/env ] && . /etc/librekiosk/env
 home=${LK_HOMEPAGE:-https://carteleria.ha.com.ar/tv000000/index.html}
 
-# Standard profile (~/.config/BraveSoftware); basic password store so logins persist without a keyring.
+case "${1:-${LK_BROWSER:-brave}}" in
+  chrome) bin=google-chrome-stable proc=chrome gold=$HOME/.config/google-chrome ;;
+  *)      bin=brave-browser proc=brave gold=$HOME/.config/BraveSoftware/Brave-Browser ;;
+esac
+
+# Standard profile; basic password store so logins persist without a keyring.
 flags=(--no-first-run --no-default-browser-check --password-store=basic)
 [ "${LK_FULLSCREEN:-0}" = 1 ] && flags+=(--start-fullscreen)
-if [ "${LK_ADDRESS_BAR:-1}" = 1 ] && [ "${LK_TABS:-1}" = 1 ]; then
+if [ "${LK_ADDRESS_BAR:-0}" = 1 ] && [ "${LK_TABS:-0}" = 1 ]; then
   target=("$home")
 else
-  flags+=("--app=$home")   # only way to hide bar/tabs; Brave can't hide them separately
+  flags+=("--app=$home")   # only way to hide bar/tabs; neither browser can hide them separately
   target=()
 fi
 
 # locked: run from a throw-away copy of the saved profile, so the logins/cookies saved earlier are
 # available but nothing done in this session survives a reboot.
 if [ "${LK_PROFILE:-persistent}" = locked ]; then
-  gold=$HOME/.config/BraveSoftware/Brave-Browser
-  tmp=${XDG_RUNTIME_DIR:-/tmp}/librekiosk-profile
+  tmp=${XDG_RUNTIME_DIR:-/tmp}/librekiosk-profile-$proc
   if [ ! -d "$tmp" ]; then
     mkdir -p "$tmp"
     [ -d "$gold" ] && cp -a "$gold/." "$tmp/" && rm -f "$tmp"/Singleton*
@@ -27,10 +32,10 @@ fi
 
 while true; do
   # A persisted profile keeps a stale lock after a hard power-off or a hostname change; this wrapper is the only launcher.
-  pgrep -x brave >/dev/null || rm -f "${tmp:-$HOME/.config/BraveSoftware/Brave-Browser}"/Singleton*
-  brave-browser "${flags[@]}" "${target[@]}"
+  pgrep -x "$proc" >/dev/null || rm -f "${tmp:-$gold}"/Singleton*
+  "$bin" "${flags[@]}" "${target[@]}"
   rc=$?
-  case $rc in 0|130|143) exit 0 ;; esac   # closed normally or killed by the "Quit Brave" menu item
+  case $rc in 0|130|143) exit 0 ;; esac   # closed normally or killed by the "Quit browser" menu item
   [ "${LK_RESTART:-1}" = 1 ] || exit $rc
   sleep 2
 done

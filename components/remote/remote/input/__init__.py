@@ -39,8 +39,8 @@ def poweroff(s, p: dict):
 
 
 def quit_app(s, p: dict):
-    """Close whatever the kiosk is showing (Brave or the playlist's mpv). Wrappers first, or they relaunch it."""
-    for name in (["-f", "librekiosk-browser"], ["-f", "librekiosk-playlist"], ["-x", "brave"], ["-x", "mpv"]):
+    """Close whatever the kiosk is showing (Brave, Chrome or the playlist's mpv). Wrappers first, or they relaunch it."""
+    for name in (["-f", "librekiosk-browser"], ["-f", "librekiosk-playlist"], ["-x", "brave"], ["-x", "chrome"], ["-x", "mpv"]):
         try:
             run(s, ["pkill", *name])   # exit 1 = nothing running under that name: fine
         except RuntimeError:
@@ -71,6 +71,6 @@ def volume(s, p: dict):
     if d == "mute":
         run(s, ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
     elif d in VOLUME:
-        run(s, ["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", VOLUME[d]])
+        run(s, ["wpctl", "set-volume", "-l", f"{s.max_volume / 100:.2f}", "@DEFAULT_AUDIO_SINK@", VOLUME[d]])
     else:
         raise ValueError("direction: up, down or mute")

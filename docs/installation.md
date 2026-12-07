@@ -36,7 +36,9 @@ The live ISO does not install itself. To get a persistent system (Brave sessions
 
 Edit `/etc/librekiosk/librekiosk.yml` (annotated template: `librekiosk_example.yml`; copy it to `librekiosk.yml` before `make install` or building the ISO to preseed it). It is validated before anything is
 applied; an invalid file changes nothing. Applied at every boot, or run `make configure`.
-Hiding the address bar or tabs runs Brave in `--app` mode, which hides both.
+Hiding the address bar or tabs runs the browser in `--app` mode, which hides both (and the bookmarks bar). `browser.engine`
+chooses Brave or Chrome at login (right-click desktop → Start Brave / Start Chrome for the other); `browser.show_bookmarks_bar`
+controls the bookmarks bar in both. `system.max_volume` (100-150) allows software volume boost for quiet TVs.
 
 ## Still unverified
 

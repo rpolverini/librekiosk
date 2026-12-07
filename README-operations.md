@@ -6,7 +6,7 @@ branding see `README.md`.
 
 LibreKiosk is a regular Debian Stable (amd64) system: Xorg + Openbox + LightDM autologin, booting straight into
 Brave, configured by `/etc/librekiosk/librekiosk.yml`. The normal desktop is still there: **right-click the
-desktop** for the maintenance menu (Quit Brave, Wi-Fi settings, terminal, remote QR, reboot).
+desktop** for the maintenance menu (Start Brave / Start Chrome / Quit browser, Wi-Fi settings, terminal, remote QR, reboot).
 
 > **Security:** the default account is `libre` / `libre` (development default). Run `passwd` before using
 > LibreKiosk on any untrusted network. Wi-Fi passwords and Brave's saved passwords are stored unencrypted

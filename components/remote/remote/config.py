@@ -21,6 +21,7 @@ class Settings:
     dpad: bool = True
     keyboard: bool = True
     pin_required: bool = True
+    max_volume: int = 100             # percent; >100 = software boost
     power_buttons: bool = True        # phone page offers power off / close app
     session_timeout: int = 43200      # seconds; 0 = paired phones never expire
     overlay_unpaired: bool = False    # show the pairing overlay by itself while no phone is paired
@@ -39,6 +40,7 @@ class Settings:
             touchpad=_bool(env, "LK_REMOTE_TOUCHPAD", True), dpad=_bool(env, "LK_REMOTE_DPAD", True),
             keyboard=_bool(env, "LK_REMOTE_KEYBOARD", True),
             pin_required=_bool(env, "LK_REMOTE_PIN_REQUIRED", True),
+            max_volume=int(g("LK_REMOTE_MAX_VOLUME", cls.max_volume)),
             power_buttons=_bool(env, "LK_REMOTE_POWER_BUTTONS", True),
             overlay_unpaired=_bool(env, "LK_REMOTE_OVERLAY_UNPAIRED", False),
             session_timeout=int(g("LK_REMOTE_SESSION_TIMEOUT", cls.session_timeout)),

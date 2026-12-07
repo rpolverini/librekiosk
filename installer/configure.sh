@@ -48,9 +48,15 @@ prof = get("browser.profile", str, "persistent")
 if prof not in ("persistent", "locked"):
     sys.exit("browser.profile: must be persistent or locked")
 
+maxvol = get("system.max_volume", int, 100)   # >100 = PipeWire software gain
+if isinstance(maxvol, bool) or not 100 <= maxvol <= 150:
+    sys.exit("system.max_volume: must be an integer 100-150")
 vol = get("system.volume", int, 40)
-if isinstance(vol, bool) or not 0 <= vol <= 100:
-    sys.exit("system.volume: must be an integer 0-100")
+if isinstance(vol, bool) or not 0 <= vol <= maxvol:
+    sys.exit(f"system.volume: must be an integer 0-{maxvol} (system.max_volume)")
+engine = get("browser.engine", str, "brave")
+if engine not in ("brave", "chrome"):
+    sys.exit("browser.engine: must be brave or chrome")
 
 ssid = get("wifi.ssid", str, "")
 psk = get("wifi.password", str, "")
@@ -100,14 +106,15 @@ if "session_timeout" in (get(R + "security", dict, {})):
 out = dict(
     LK_HOSTNAME=host, LK_USER=user, LK_HOMEPAGE=home,
     LK_FULLSCREEN=b("browser.fullscreen", False),
-    LK_ADDRESS_BAR=b("browser.show_address_bar", True),
-    LK_TABS=b("browser.show_tabs", True),
+    LK_ADDRESS_BAR=b("browser.show_address_bar", False),
+    LK_TABS=b("browser.show_tabs", False),
     LK_RESTART=b("browser.restart_on_crash", True),
     LK_SHIELDS=b("browser.shields", True),
     LK_KDECONNECT=b("kdeconnect.enabled", True),
     LK_NO_BLANK=b("system.disable_screen_blanking", True),
     LK_NO_SUSPEND=b("system.disable_suspend", True),
-    LK_VOLUME=vol, LK_PROFILE=prof,
+    LK_VOLUME=vol, LK_PROFILE=prof, LK_BROWSER=engine, LK_BOOKMARKS=b("browser.show_bookmarks_bar", False),
+    LK_REMOTE_MAX_VOLUME=maxvol,
     LK_WIFI=int(wifi_on), LK_SSID=ssid, LK_PSK=psk,
     LK_WIFI_AUTO=b("wifi.autoconnect", True),
     LK_WIFI_UUID=uuid.uuid5(uuid.NAMESPACE_DNS, "librekiosk-wifi"),
@@ -136,7 +143,7 @@ systemd_up() { [ -d /run/systemd/system ]; }   # false inside live-build chroot
 
 # Shell-sourceable settings for the Openbox autostart and browser wrapper (no secrets).
 install -d /etc/librekiosk
-for v in LK_HOMEPAGE LK_FULLSCREEN LK_ADDRESS_BAR LK_TABS LK_RESTART LK_KDECONNECT LK_NO_BLANK LK_VOLUME LK_PROFILE; do
+for v in LK_HOMEPAGE LK_FULLSCREEN LK_ADDRESS_BAR LK_TABS LK_RESTART LK_KDECONNECT LK_NO_BLANK LK_VOLUME LK_PROFILE LK_BROWSER; do
   printf '%s=%q\n' "$v" "${!v}"
 done > /etc/librekiosk/env
 
@@ -163,19 +170,18 @@ else
   systemctl unmask --quiet $units
 fi
 
-# Brave policy, written only when something differs from the defaults: Shields off, Raindrop.io extension.
-pol=/etc/brave/policies/managed/librekiosk.json
-if [ "$LK_SHIELDS" = 0 ] || [ "$LK_RAINDROP" = 1 ]; then
-  install -d "$(dirname "$pol")"
-  python3 -I -c '
+# Browser policy (Brave and Chrome read the same keys; each ignores the other's): bookmarks bar,
+# plus Shields off and the Raindrop.io extension when asked.
+python3 -I -c '
 import json, sys
-p = {}
+p = {"BookmarkBarEnabled": sys.argv[3] == "1"}
 if sys.argv[1] == "0": p["BraveShieldsDisabledForUrls"] = ["https://*", "http://*"]
 if sys.argv[2] == "1": p["ExtensionInstallForcelist"] = ["ldgfbffkinooeloadekpmfoklnobpien;https://clients2.google.com/service/update2/crx"]
-print(json.dumps(p))' "$LK_SHIELDS" "$LK_RAINDROP" > "$pol"
-else
-  rm -f "$pol"
-fi
+print(json.dumps(p))' "$LK_SHIELDS" "$LK_RAINDROP" "$LK_BOOKMARKS" > /tmp/librekiosk-policy.$$
+for d in /etc/brave/policies/managed /etc/opt/chrome/policies/managed; do
+  install -d "$d"; install -m 644 /tmp/librekiosk-policy.$$ "$d/librekiosk.json"
+done
+rm -f /tmp/librekiosk-policy.$$
 
 # Playlist component: the Openbox autostart starts mpv instead of Brave when LK_PLAYLIST=1.
 for v in ${!LK_PLAYLIST*}; do printf '%s=%q\n' "$v" "${!v}"; done > /etc/librekiosk/playlist.env

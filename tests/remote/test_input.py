@@ -31,5 +31,12 @@ def test_valid_actions_build_fixed_argument_lists(settings, calls):
     assert calls[0] == ["xdotool", "key", "--clearmodifiers", "Return"]
     assert calls[1] == ["xdotool", "click", "--repeat", "3", "5"]
     assert calls[2][:2] == ["wpctl", "set-volume"]
+    assert calls[2][3] == "1.00"   # default max_volume 100
     assert ["xclip", "-selection", "clipboard"] in calls
     assert all(isinstance(a, str) for c in calls for a in c)
+
+
+def test_volume_up_honours_max_volume(settings, calls):
+    from dataclasses import replace
+    inp.volume(replace(settings, max_volume=150), {"direction": "up"})
+    assert calls[0][3] == "1.50"
