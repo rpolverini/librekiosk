@@ -19,6 +19,13 @@ def test_unit_paths_match_install_destination():
     assert "python3 -m remote.main" in UNIT
 
 
+def test_runtime_dir_uses_real_uid_not_systemd_percent_u():
+    # In a system unit %U always expands to 0, so it cannot point at the session user's PipeWire socket.
+    assert "%U" not in UNIT
+    conf = (ROOT / "installer/configure.sh").read_text()
+    assert "XDG_RUNTIME_DIR=/run/user/" in conf and 'id -u "$LK_USER"' in conf
+
+
 def test_env_vars_written_by_configure_are_the_ones_config_reads():
     cfg = (ROOT / "components/remote/remote/config.py").read_text()
     conf = (ROOT / "installer/configure.sh").read_text()

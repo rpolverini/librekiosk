@@ -9,7 +9,7 @@ Type=simple
 # User= and XAUTHORITY come from the drop-in librekiosk-configure writes (system.user). Never root.
 User=libre
 EnvironmentFile=-/etc/librekiosk/remote.env
-Environment=PYTHONUNBUFFERED=1 DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/%U
+Environment=PYTHONUNBUFFERED=1 DISPLAY=:0
 Environment=PYTHONPATH=/opt/librekiosk/components/remote
 WorkingDirectory=/opt/librekiosk/components/remote
 ExecStart=/usr/bin/python3 -m remote.main

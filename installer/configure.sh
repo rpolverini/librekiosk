@@ -211,9 +211,13 @@ for v in ${!LK_REMOTE*}; do printf '%s=%s\n' "$v" "${!v}"; done > /etc/librekios
 unit=/etc/systemd/system/librekiosk-remote.service
 if [ -f "$unit" ]; then
   home=$(getent passwd "$LK_USER" | cut -d: -f6 || true)
-  if [ -n "$home" ]; then
+  uid=$(id -u "$LK_USER" 2>/dev/null || true)
+  if [ -n "$home" ] && [ -n "$uid" ]; then
     install -d "$unit.d"
-    printf '[Service]\nUser=%s\nEnvironment=XAUTHORITY=%s/.Xauthority\n' "$LK_USER" "$home" > "$unit.d/10-librekiosk.conf"
+    # XDG_RUNTIME_DIR cannot use systemd's %U here: for a system unit it always expands to 0,
+    # not to User=. Without the real UID wpctl cannot reach the user's PipeWire socket.
+    printf '[Service]\nUser=%s\nEnvironment=XAUTHORITY=%s/.Xauthority XDG_RUNTIME_DIR=/run/user/%s\n' \
+      "$LK_USER" "$home" "$uid" > "$unit.d/10-librekiosk.conf"
   else
     echo "librekiosk: user $LK_USER does not exist yet; Remote not enabled" >&2; LK_REMOTE=0
   fi
