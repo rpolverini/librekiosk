@@ -21,3 +21,4 @@ curl
 ca-certificates
 gnupg
 feh
+systemd-timesyncd
