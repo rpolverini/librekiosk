@@ -5,13 +5,18 @@ system:
   user: "libre"                 # account used for the graphical session and Brave
   disable_screen_blanking: true # true = screen never goes black/off after idle (xset s off, -dpms)
   disable_suspend: true         # true = the PC never sleeps/hibernates (masks systemd sleep targets); false = default Debian behaviour
-  volume: 40                    # output volume (0-100) set at every session start, unmuted
+  volume: 40                    # output volume set at every session start, unmuted (0..max_volume)
+  max_volume: 100               # 100-150. Above 100 = software boost (PipeWire) for quiet TVs; also the cap of the
+                                # remote's Volume +. Over ~120 loud sounds may distort: raise it only if needed
 
 browser:
   homepage: "https://carteleria.ha.com.ar/tv000000/index.html"
   fullscreen: false
-  show_address_bar: true        # Brave cannot hide these separately: if either is
-  show_tabs: true               # false, Brave runs in --app mode (no bar, no tabs)
+  engine: "brave"               # brave | chrome: what starts at login. Right-click the desktop to start the other one
+                                # (if YouTube misbehaves in Brave, try chrome)
+  show_address_bar: false       # Neither browser can hide these separately: if either is
+  show_tabs: false              # false, it runs in --app mode (no bar, no tabs, no bookmarks)
+  show_bookmarks_bar: false     # bookmarks bar (managed policy, both browsers); ignored in --app mode
   profile: "persistent"         # persistent = logins/cookies/passwords are saved (use this to set up services)
                                 # locked = start from the saved profile but forget everything at reboot
   restart_on_crash: true

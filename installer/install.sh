@@ -24,6 +24,13 @@ if [ ! -f /etc/apt/sources.list.d/brave-browser-release.sources ]; then
 fi
 apt-get install -y brave-browser
 
+# Chrome (second browser, e.g. for YouTube): Google's .deb adds its own APT repo for updates.
+if ! dpkg -s google-chrome-stable >/dev/null 2>&1; then
+  deb=$(mktemp --suffix=.deb)
+  curl -fsSLo "$deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+  apt-get install -y "$deb"; rm -f "$deb"
+fi
+
 # LibreKiosk files. The YAML is only seeded, never overwritten.
 install -d /etc/librekiosk
 src="$ROOT/librekiosk.yml"; [ -f "$src" ] || src="$ROOT/librekiosk_example.yml"
